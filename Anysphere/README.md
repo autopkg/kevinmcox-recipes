@@ -1,4 +1,15 @@
-# Cursor CLI
+# Cursor and Cursor CLI
+
+## DEPRECATED
+
+Cursor is now Grok Build, and the Cursor CLI is superseded by the Grok Build CLI. Use the recipes in the [SpaceX](../SpaceX) folder instead (`GrokBuild` and `GrokCLI`).
+
+* Announcement: https://grok.com/news/cursor-is-now-grok-build
+* Changelog (marks the Cursor CLI as legacy): https://grok.com/product/build/changelog
+
+The `Cursor` recipes now output a deprecation warning and stop processing, as the app was renamed to `Grok Build.app` and they no longer work. The `CursorCLI` recipes output a deprecation warning but still work for now.
+
+## Cursor CLI
 
 https://cursor.com/cli
 

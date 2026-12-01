@@ -1,4 +1,4 @@
-Description: Downloads the latest version of Cursor CLI (https://cursor.com/cli) and builds a package. Set ARCH to either arm64 or x86_64.
+Description: DEPRECATED - use the SpaceX/GrokCLI recipes instead (see https://grok.com/news/cursor-is-now-grok-build). Downloads the latest version of Cursor CLI (https://cursor.com/cli) and builds a package. Set ARCH to either arm64 or x86_64.
 Identifier: com.github.kevinmcox.pkg.CursorCLI
 ParentRecipe: com.github.kevinmcox.download.CursorCLI
 MinimumVersion: 2.7.6

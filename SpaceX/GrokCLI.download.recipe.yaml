@@ -1,0 +1,42 @@
+Description: |
+  Downloads the latest version of the Grok Build CLI (https://grok.com/product/build) from the stable unified feed.
+
+  Possible values for ARCH:
+  - arm64 (default)
+  - x86_64
+Identifier: com.github.kevinmcox.download.GrokCLI
+MinimumVersion: "2.7.6"
+
+Input:
+  NAME: GrokCLI
+  ARCH: arm64
+
+Process:
+  - Processor: FindAndReplace
+    Arguments:
+      find: arm64
+      input_string: "%ARCH%"
+      replace: aarch64
+      result_output_var_name: DOWNLOAD_ARCH
+
+  - Processor: URLTextSearcher
+    Arguments:
+      re_pattern: '^\s*([0-9]+(?:\.[0-9]+)+)\s*$'
+      result_output_var_name: version
+      url: https://x.ai/cli/unified/latest
+
+  - Processor: URLDownloader
+    Arguments:
+      filename: "%NAME%-%ARCH%"
+      url: "https://x.ai/cli/unified/agent-host-%version%-macos-%DOWNLOAD_ARCH%"
+
+  - Processor: EndOfCheckPhase
+
+  - Processor: CodeSignatureVerifier
+    Arguments:
+      input_path: "%pathname%"
+      requirement: >-
+        anchor apple generic and
+        certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and
+        certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and
+        certificate leaf[subject.OU] = "5Y6N3AJ54S"

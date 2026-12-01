@@ -22,8 +22,8 @@ Recipes for use with [AutoPkg](https://github.com/autopkg/autopkg), including th
 * [Claude Desktop](https://claude.com/download)
 
 ### Anysphere, Inc.
-* [Cursor](https://cursor.com)
-* [Cursor CLI](https://cursor.com/cli)
+* [Cursor](https://cursor.com) (Deprecated, now Grok Build: see SpaceX)
+* [Cursor CLI](https://cursor.com/cli) (Deprecated, now Grok Build CLI: see SpaceX)
 
 ### Apple, Inc.
 * Command Line Tools for Xcode (This recipe requires a pre-downloaded package to be passed to it at runtime.)
@@ -149,6 +149,10 @@ This recipe requires a pre-downloaded package, and a version number, to be passe
 
 ### Slack
 * [Slack](https://slack.com)
+
+### SpaceX
+* [Grok Build](https://grok.com/product/build) (formerly Cursor)
+* [Grok Build CLI](https://grok.com/product/build) (formerly Cursor CLI)
 
 ### Twocanoes Software
 * [DFU Blaster Pro](https://twocanoes.com/products/mac/dfu-blaster/)

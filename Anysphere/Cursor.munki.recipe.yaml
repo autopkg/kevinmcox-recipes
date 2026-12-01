@@ -1,4 +1,4 @@
-Description: Downloads the latest version of Cursor and imports it into Munki. Set ARCH to universal, arm64, or x86_64.
+Description: DEPRECATED - use the SpaceX/GrokBuild recipes instead (see https://grok.com/news/cursor-is-now-grok-build). Downloads the latest version of Cursor and imports it into Munki. Set ARCH to universal, arm64, or x86_64.
 Identifier: com.github.kevinmcox.munki.Cursor
 ParentRecipe: com.github.kevinmcox.download.Cursor
 MinimumVersion: "2.9.0"

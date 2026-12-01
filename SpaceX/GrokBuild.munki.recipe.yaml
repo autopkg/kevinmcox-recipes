@@ -1,0 +1,29 @@
+Description: Downloads the latest version of Grok Build (formerly Cursor) and imports it into Munki. Set ARCH to universal, arm64, or x86_64.
+Identifier: com.github.kevinmcox.munki.GrokBuild
+ParentRecipe: com.github.kevinmcox.download.GrokBuild
+MinimumVersion: "2.9.0"
+
+Input:
+  NAME: GrokBuild
+  ARCH: universal
+  MUNKI_REPO_SUBDIR: "SpaceX/GrokBuild/%ARCH%"
+
+  pkginfo:
+    catalogs:
+      - testing
+    category: Development
+    description: Grok Build (formerly Cursor) is an AI-powered code editor built to make you extraordinarily productive.
+    developer: SpaceX
+    display_name: Grok Build
+    icon_name: GrokBuild.png
+    name: "%NAME%"
+    supported_architectures: # NOTE: If importing the universal build, delete this key entirely. Leave it when ARCH is set to arm64 or x86_64.
+      - "%ARCH%"
+    unattended_install: true
+    unattended_uninstall: true
+
+Process:
+  - Processor: MunkiImporter
+    Arguments:
+      pkg_path: "%pathname%"
+      repo_subdirectory: "%MUNKI_REPO_SUBDIR%"

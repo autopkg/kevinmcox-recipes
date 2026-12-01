@@ -1,0 +1,61 @@
+Description: Downloads the latest version of the Grok Build CLI (https://grok.com/product/build) and builds a package. Set ARCH to either arm64 or x86_64.
+Identifier: com.github.kevinmcox.pkg.GrokCLI
+ParentRecipe: com.github.kevinmcox.download.GrokCLI
+MinimumVersion: "2.7.6"
+
+Input:
+  NAME: GrokCLI
+  ARCH: arm64
+
+Process:
+  - Processor: PkgRootCreator
+    Arguments:
+      pkgroot: "%RECIPE_CACHE_DIR%/pkgroot"
+      pkgdirs:
+        usr/local/bin: "0755"
+
+  - Processor: PkgRootCreator
+    Arguments:
+      pkgroot: "%RECIPE_CACHE_DIR%/scripts"
+      pkgdirs: {}
+
+  - Processor: FileCreator
+    Arguments:
+      file_content: |
+        #!/bin/sh
+
+        /bin/ln -sfn /usr/local/bin/agent-host /usr/local/bin/grok
+
+        # Do not take over agent if another tool (e.g. the legacy Cursor CLI) already owns it
+        if [ ! -e /usr/local/bin/agent ] && [ ! -L /usr/local/bin/agent ]; then
+            /bin/ln -s /usr/local/bin/agent-host /usr/local/bin/agent
+        fi
+      file_mode: "0755"
+      file_path: "%RECIPE_CACHE_DIR%/scripts/postinstall"
+
+  - Processor: Copier
+    Arguments:
+      destination_path: "%RECIPE_CACHE_DIR%/pkgroot/usr/local/bin/agent-host"
+      overwrite: true
+      source_path: "%pathname%"
+
+  - Processor: PkgCreator
+    Arguments:
+      pkg_request:
+        id: ai.x.grok-cli
+        pkgname: "%NAME%-%ARCH%-%version%"
+        pkgdir: "%RECIPE_CACHE_DIR%"
+        pkgroot: "%RECIPE_CACHE_DIR%/pkgroot"
+        scripts: "%RECIPE_CACHE_DIR%/scripts"
+        version: "%version%"
+        chown:
+          - path: "/usr/local/bin/agent-host"
+            user: root
+            group: wheel
+            mode: "0755"
+
+  - Processor: PathDeleter
+    Arguments:
+      path_list:
+        - "%RECIPE_CACHE_DIR%/pkgroot"
+        - "%RECIPE_CACHE_DIR%/scripts"

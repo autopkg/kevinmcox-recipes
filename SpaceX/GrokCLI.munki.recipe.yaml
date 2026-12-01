@@ -15,6 +15,7 @@ Input:
     description: Plan, search and build from any shell, over SSH or in CI. The command line version of Grok Build (formerly the Cursor CLI).
     developer: SpaceX
     display_name: Grok Build CLI
+    icon_name: GrokCLI.png
     minimum_os_version: "11.0"
     name: "%NAME%"
     postuninstall_script: |

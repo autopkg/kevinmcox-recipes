@@ -1,0 +1,45 @@
+Description: Downloads the latest version of the Grok Build CLI (https://grok.com/product/build), builds a package and imports it into Munki. Set ARCH to either arm64 or x86_64.
+Identifier: com.github.kevinmcox.munki.GrokCLI
+ParentRecipe: com.github.kevinmcox.pkg.GrokCLI
+MinimumVersion: "2.7.6"
+
+Input:
+  NAME: GrokCLI
+  ARCH: arm64
+  MUNKI_REPO_SUBDIR: "SpaceX/GrokCLI/%ARCH%"
+
+  pkginfo:
+    catalogs:
+      - testing
+    category: Development
+    description: Plan, search and build from any shell, over SSH or in CI. The command line version of Grok Build (formerly the Cursor CLI).
+    developer: SpaceX
+    display_name: Grok Build CLI
+    minimum_os_version: "11.0"
+    name: "%NAME%"
+    postuninstall_script: |
+      #!/bin/sh
+      for link in /usr/local/bin/grok /usr/local/bin/agent; do
+          if [ "$(/usr/bin/readlink "$link")" = "/usr/local/bin/agent-host" ]; then
+              /bin/rm -f "$link"
+          fi
+      done
+    supported_architectures:
+      - "%ARCH%"
+    unattended_install: true
+    unattended_uninstall: true
+    version_script: |
+      #!/bin/sh
+      /usr/bin/codesign -dv /usr/local/bin/agent-host 2>&1 | \
+        /usr/bin/sed -n 's/^Identifier=agent-host-\([0-9][0-9.]*\)-macos-.*/\1/p'
+
+Process:
+  - Processor: MunkiPkginfoMerger
+    Arguments:
+      additional_pkginfo:
+        version: "%version%"
+
+  - Processor: MunkiImporter
+    Arguments:
+      pkg_path: "%pkg_path%"
+      repo_subdirectory: "%MUNKI_REPO_SUBDIR%"

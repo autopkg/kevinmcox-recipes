@@ -1,4 +1,6 @@
 Description: |
+  DEPRECATED - use the SpaceX/GrokBuild recipes instead (see https://grok.com/news/cursor-is-now-grok-build).
+
   Downloads the latest version of Cursor.
 
   Possible values for ARCH:
@@ -18,6 +20,14 @@ Input:
   RELEASETRACK: stable
 
 Process:
+  - Processor: DeprecationWarning
+    Arguments:
+      warning_message: "This recipe is deprecated. Cursor is now Grok Build: use the SpaceX/GrokBuild recipes (com.github.kevinmcox.*.GrokBuild) instead. Announcement: https://grok.com/news/cursor-is-now-grok-build"
+
+  - Processor: StopProcessingIf
+    Arguments:
+      predicate: TRUEPREDICATE
+
   - Processor: FindAndReplace
     Arguments:
       find: "-x86_64"

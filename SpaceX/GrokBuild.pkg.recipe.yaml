@@ -1,0 +1,13 @@
+Description: Downloads the latest version of Grok Build (formerly Cursor) and creates a package. Set ARCH to universal, arm64, or x86_64.
+Identifier: com.github.kevinmcox.pkg.GrokBuild
+ParentRecipe: com.github.kevinmcox.download.GrokBuild
+MinimumVersion: "2.9.0"
+
+Input:
+  NAME: GrokBuild
+  ARCH: universal
+
+Process:
+  - Processor: AppPkgCreator
+    Arguments:
+      pkg_path: "%RECIPE_CACHE_DIR%/%NAME%-%ARCH%-%version%.pkg"

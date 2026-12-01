@@ -1,4 +1,4 @@
-Description: Downloads the latest version of Cursor CLI (https://cursor.com/cli), builds a package and imports it into Munki. Set ARCH to either arm64 or x86_64.
+Description: DEPRECATED - use the SpaceX/GrokCLI recipes instead (see https://grok.com/news/cursor-is-now-grok-build). Downloads the latest version of Cursor CLI (https://cursor.com/cli), builds a package and imports it into Munki. Set ARCH to either arm64 or x86_64.
 Identifier: com.github.kevinmcox.munki.CursorCLI
 ParentRecipe: com.github.kevinmcox.pkg.CursorCLI
 MinimumVersion: 2.7.6
@@ -20,7 +20,11 @@ Input:
     name: "%NAME%"
     postuninstall_script: |
       #!/bin/sh
-      /bin/rm -f /usr/local/bin/agent /usr/local/bin/cursor-agent
+      for link in /usr/local/bin/agent /usr/local/bin/cursor-agent; do
+          if [ "$(/usr/bin/readlink "$link")" = "/usr/local/cursor-agent/cursor-agent" ]; then
+              /bin/rm -f "$link"
+          fi
+      done
     supported_architectures:
       - "%ARCH%"
     unattended_install: true

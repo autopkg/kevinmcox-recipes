@@ -42,7 +42,7 @@ Process:
   - Processor: PkgCreator
     Arguments:
       pkg_request:
-        id: com.xai.grok-cli
+        id: ai.x.grok-cli
         pkgname: "%NAME%-%ARCH%-%version%"
         pkgdir: "%RECIPE_CACHE_DIR%"
         pkgroot: "%RECIPE_CACHE_DIR%/pkgroot"

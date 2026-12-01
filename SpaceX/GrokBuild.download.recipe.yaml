@@ -45,7 +45,8 @@ Process:
         identifier "com.todesktop.230313mzl4w4u92" and anchor apple generic and
         certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and
         certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and
-        certificate leaf[subject.OU] = VDXQ22DGB9
+        (certificate leaf[subject.OU] = VDXQ22DGB9 or
+        certificate leaf[subject.OU] = DCNK4UB866)
 
   - Processor: Versioner
     Arguments:

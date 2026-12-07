@@ -1,0 +1,13 @@
+Description: Downloads the latest version of PhotoEngineer and builds a package.
+Identifier: com.github.kevinmcox.pkg.PhotoEngineer
+ParentRecipe: com.github.kevinmcox.download.PhotoEngineer
+MinimumVersion: "2.9.0"
+
+Input:
+  NAME: PhotoEngineer
+
+Process:
+  - Processor: AppPkgCreator
+    Arguments:
+      app_path: "%pathname%/PhotoEngineer.app"
+      pkg_path: "%RECIPE_CACHE_DIR%/%NAME%-%version%.pkg"

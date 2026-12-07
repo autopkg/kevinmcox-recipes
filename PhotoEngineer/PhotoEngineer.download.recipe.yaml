@@ -1,0 +1,28 @@
+Description: Downloads the latest version of PhotoEngineer. PhotoEngineer is only built for Apple silicon.
+Identifier: com.github.kevinmcox.download.PhotoEngineer
+MinimumVersion: "2.9.0"
+
+Input:
+  NAME: PhotoEngineer
+
+Process:
+  - Processor: URLDownloader
+    Arguments:
+      filename: "%NAME%.dmg"
+      url: https://photo-engineer.com/download/PhotoEngineer.dmg
+
+  - Processor: EndOfCheckPhase
+
+  - Processor: CodeSignatureVerifier
+    Arguments:
+      input_path: "%pathname%/PhotoEngineer.app"
+      requirement: >-
+        identifier "com.chebirchhayes.photoengineer" and anchor apple generic and
+        certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and
+        certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and
+        certificate leaf[subject.OU] = TNN4Q48WW8
+
+  - Processor: Versioner
+    Arguments:
+      input_plist_path: "%pathname%/PhotoEngineer.app/Contents/Info.plist"
+      plist_version_key: CFBundleShortVersionString

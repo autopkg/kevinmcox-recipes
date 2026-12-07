@@ -1,0 +1,28 @@
+Description: Downloads the latest version of PhotoEngineer and imports it into Munki.
+Identifier: com.github.kevinmcox.munki.PhotoEngineer
+ParentRecipe: com.github.kevinmcox.download.PhotoEngineer
+MinimumVersion: "2.9.0"
+
+Input:
+  NAME: PhotoEngineer
+  MUNKI_REPO_SUBDIR: "%NAME%"
+
+  pkginfo:
+    catalogs:
+      - testing
+    category: Photography
+    description: A photo viewer for Apple silicon Macs that backs up every card safely and keeps busy, multi-day events organised.
+    developer: Che Birch Hayes
+    display_name: PhotoEngineer
+    icon_name: "PhotoEngineer.png"
+    name: "%NAME%"
+    supported_architectures:
+      - arm64
+    unattended_install: true
+    unattended_uninstall: true
+
+Process:
+  - Processor: MunkiImporter
+    Arguments:
+      pkg_path: "%pathname%"
+      repo_subdirectory: "%MUNKI_REPO_SUBDIR%"

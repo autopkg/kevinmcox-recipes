@@ -46,6 +46,9 @@ Recipes for use with [AutoPkg](https://github.com/autopkg/autopkg), including th
 ### Camera Bits, Inc.
 * [Photo Mechanic](https://www.camerabits.com)
 
+### Che Birch Hayes
+* [PhotoEngineer](https://photo-engineer.com)
+
 ### Cirrus Labs
 * [Tart](https://tart.run)
 

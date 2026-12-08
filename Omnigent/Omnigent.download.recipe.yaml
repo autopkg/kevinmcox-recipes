@@ -1,15 +1,31 @@
-Description: Downloads the latest version of Omnigent.
+Description: Downloads the latest version of Omnigent. Set ARCH to arm64 or x86_64.
 Identifier: com.github.kevinmcox.download.Omnigent
 MinimumVersion: "2.9.0"
 
 Input:
   NAME: Omnigent
+  ARCH: arm64
 
 Process:
+  - Processor: FindAndReplace
+    Arguments:
+      find: x86_64
+      input_string: "%ARCH%"
+      replace: x64
+      result_output_var_name: DOWNLOAD_ARCH
+
+  # omnigent.ai/download/mac sits behind a Vercel bot challenge (HTTP 429 to curl),
+  # so derive the version from the GitHub releases feed and fetch from the blob store.
+  - Processor: URLTextSearcher
+    Arguments:
+      url: "https://github.com/omnigent-ai/omnigent/releases/latest"
+      re_pattern: 'releases/tag/v(?P<version>[0-9]+\.[0-9]+\.[0-9]+)"'
+      result_output_var_name: version
+
   - Processor: URLDownloader
     Arguments:
-      url: "https://omnigent.ai/download/mac"
-      filename: Omnigent.dmg
+      url: "https://diksk5m140cfbma7.public.blob.vercel-storage.com/mac/Omnigent-%version%-%DOWNLOAD_ARCH%.dmg"
+      filename: "%NAME%-%ARCH%-%version%.dmg"
 
   - Processor: EndOfCheckPhase
 

@@ -1,11 +1,12 @@
-Description: Downloads the latest version of Omnigent and imports it into Munki.
+Description: Downloads the latest version of Omnigent and imports it into Munki. Set ARCH to arm64 or x86_64.
 Identifier: com.github.kevinmcox.munki.Omnigent
 ParentRecipe: com.github.kevinmcox.download.Omnigent
 MinimumVersion: "2.9.0"
 
 Input:
   NAME: Omnigent
-  MUNKI_REPO_SUBDIR: Databricks/Omnigent
+  ARCH: arm64
+  MUNKI_REPO_SUBDIR: "Databricks/%NAME%/%ARCH%"
 
   pkginfo:
     catalogs:
@@ -17,7 +18,7 @@ Input:
     icon_name: "%NAME%.png"
     name: "%NAME%"
     supported_architectures:
-      - arm64
+      - "%ARCH%"
     unattended_install: true
     unattended_uninstall: true
 

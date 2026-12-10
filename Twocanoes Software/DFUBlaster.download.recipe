@@ -21,9 +21,9 @@
 			<key>Arguments</key>
 			<dict>
 				<key>filename</key>
-				<string>%NAME%.dmg</string>
+				<string>%NAME%.pkg</string>
 				<key>url</key>
-				<string>https://twocanoes-software-updates.s3.amazonaws.com/DFU_Blaster_Pro.dmg</string>
+				<string>https://twocanoes-software-updates.s3.amazonaws.com/DFU_Blaster_Pro.pkg</string>
 			</dict>
 		</dict>
 		<dict>
@@ -42,7 +42,7 @@
 					<string>Apple Root CA</string>
 				</array>
 				<key>input_path</key>
-				<string>%pathname%/DFU Blaster Pro.pkg</string>
+				<string>%pathname%</string>
 			</dict>
 		</dict>
 	</array>

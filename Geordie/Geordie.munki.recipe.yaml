@@ -1,4 +1,4 @@
-Description: Downloads the latest version of Geordie (https://www.geordie.ai) and imports it into Munki. Set ARCH to either arm64 or x86_64.
+Description: Downloads the latest Geordie Endpoint Scanner simplified package (https://www.geordie.ai) and imports it into Munki. The simplified package bundles its own preinstall and postinstall and installs LaunchDaemons. Set ARCH to either arm64 or x86_64.
 Identifier: com.github.kevinmcox.munki.Geordie
 ParentRecipe: com.github.kevinmcox.download.Geordie
 MinimumVersion: "2.9.0"
@@ -6,9 +6,12 @@ MinimumVersion: "2.9.0"
 Input:
   NAME: geordie-endpoint-scanner
   ARCH: arm64
+  # Required, no default: set both in your override. The preinstall refuses to run if either is empty.
   GEORDIE_INSTANCE_NAME:
   GEORDIE_ENDPOINT_SCANNING_TOKEN:
-  MUNKI_CATEGORY: Management
+  # Optional organisation uninstall token (gmt_b_...). Munki uninstalls try the scanner's uninstaller with it first; if uninstall controls are on and this is empty, Geordie records a blocked attempt and the scanner is removed anyway.
+  GEORDIE_UNINSTALL_TOKEN: ""
+  MUNKI_CATEGORY: Security
   MUNKI_REPO_SUBDIR: Geordie/%ARCH%
 
   pkginfo:
@@ -21,144 +24,142 @@ Input:
     icon_name: Geordie.png
     minimum_os_version: "11.0"
     name: "%NAME%"
-    postinstall_script: |
-      #!/bin/bash
+    preinstall_script: |
+      #!/bin/zsh --no-rcs
+      # Writes the installer.conf that the Geordie simplified pkg's postinstall reads (and then deletes).
       INSTANCE_NAME="%GEORDIE_INSTANCE_NAME%"
       ENDPOINT_SCANNING_TOKEN="%GEORDIE_ENDPOINT_SCANNING_TOKEN%"
-      AGENT_USER="geordie"
-      KEYCHAIN_SERVICE="geordie-api-$INSTANCE_NAME"
-      BINARY_EXECUTABLE="geordie-endpoint-scanner"
 
-      MACHINE_ID="${MACHINE_ID:-$(/usr/sbin/scutil --get ComputerName 2>/dev/null || hostname)}"
-
-      store_credentials() {
-        echo "Storing API credentials in System keychain..."
-        KEYCHAIN_PATH="/Library/Keychains/System.keychain"
-        security delete-generic-password -a "$AGENT_USER" -s "$KEYCHAIN_SERVICE" "$KEYCHAIN_PATH" 2>/dev/null || true
-        security add-generic-password \
-          -a "$AGENT_USER" \
-          -s "$KEYCHAIN_SERVICE" \
-          -w "$ENDPOINT_SCANNING_TOKEN" \
-          -A \
-          -T "/opt/geordie/bin/$BINARY_EXECUTABLE" \
-          -T "/usr/bin/security" \
-          "$KEYCHAIN_PATH"
-        if [[ $? -eq 0 ]]; then
-          echo "Credentials stored successfully"
-        else
-          echo "ERROR: Failed to store credentials"
+      # AutoPkg turns an unset input into an empty string, and the pkg's postinstall would then
+      # fall back to instance "eu" or skip the keychain item and still exit 0. Refuse instead.
+      if [[ -z "$INSTANCE_NAME" || -z "$ENDPOINT_SCANNING_TOKEN" ]]; then
+          echo "Geordie instance name or scanning token is empty; refusing to install."
           exit 1
-        fi
-      }
+      fi
 
-      install_geordie_agent() {
-        LABEL="ai.geordie.endpoint-scanner"
-        PLIST_PATH="/Library/LaunchAgents/${LABEL}.plist"
-        CURRENT_USER=$(stat -f%Su /dev/console 2>/dev/null || true)
-        if [ -f "/opt/geordie/bin/geordie-endpoint-scanner" ]; then
-          chmod 755 /opt/geordie/bin/geordie-endpoint-scanner
-        else
-          echo "ERROR: binary not found"
+      CONF_DIR="/Library/Application Support/Geordie"
+      CONF_FILE="${CONF_DIR}/installer.conf"
+      MACHINE_ID=$(/usr/sbin/scutil --get ComputerName 2>/dev/null)
+      [[ -n "$MACHINE_ID" ]] || MACHINE_ID=$(/bin/hostname)
+      # Same value the vendor's Munki guide uses. The scanner now runs as a root daemon, so this is how it learns the user.
+      # At the login window the console user is root, which is also the pkg's own default.
+      METADATA="username:$(/usr/bin/stat -f %Su /dev/console)"
+
+      # Munki runs this as root. The umask makes every file created below readable and writable only by its owner (root).
+      umask 077
+      # The pkg's postinstall will not read from a symlinked config directory, and writing the token through one would leave it elsewhere.
+      if [[ -L "$CONF_DIR" ]]; then
+          echo "$CONF_DIR is a symlink; refusing to install."
           exit 1
-        fi
-        echo "Using machine ID: ${MACHINE_ID}"
-        cat > "$PLIST_PATH" <<PLISTEOF
-      <?xml version="1.0" encoding="UTF-8"?>
-      <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-      <plist version="1.0">
-      <dict>
-        <key>Label</key><string>${LABEL}</string>
-        <key>StandardOutPath</key><string>/tmp/geordie-endpoint.stdout.log</string>
-        <key>StandardErrorPath</key><string>/tmp/geordie-endpoint.stderr.log</string>
-        <key>ProgramArguments</key>
-        <array>
-          <string>/opt/geordie/bin/geordie-endpoint-scanner</string>
-          <string>--instance</string>
-          <string>%GEORDIE_INSTANCE_NAME%</string>
-          <string>--unattended</string>
-          <string>--machine-id</string>
-          <string>${MACHINE_ID}</string>
-        </array>
-        <key>StartInterval</key><integer>300</integer>
-        <key>RunAtLoad</key><true/>
-      </dict>
-      </plist>
-      PLISTEOF
-        chown root:wheel "$PLIST_PATH"
-        chmod 644 "$PLIST_PATH"
-        if [ -n "$CURRENT_USER" ] && [ "$CURRENT_USER" != "root" ]; then
-          CURRENT_UID=$(id -u "$CURRENT_USER")
-          echo "Reloading LaunchAgent for $CURRENT_USER..."
-          launchctl bootout gui/$CURRENT_UID/$LABEL 2>/dev/null || true
-          launchctl bootstrap gui/$CURRENT_UID "$PLIST_PATH"
-          launchctl start gui/$CURRENT_UID/$LABEL
-        else
-          echo "No active user session. LaunchAgent will load at next login."
-        fi
-      }
+      fi
+      # Create the config directory as root:wheel, mode 755. The pkg's postinstall refuses to read
+      # a config file when this directory is not root-owned or is writable by anyone else.
+      /usr/bin/install -d -m 755 -o root -g wheel "$CONF_DIR" || exit 1
+      # Remove any leftover installer.conf (for example from an earlier failed install) so the file
+      # written below is always new, with the 600 mode from the umask and not the old file's permissions.
+      /bin/rm -f "$CONF_FILE"
 
-      main() {
-        echo "Starting Geordie endpoint agent installation via Munki..."
-        store_credentials
-        install_geordie_agent
-        echo "Installation complete. Check /tmp/geordie-endpoint.stdout.log for runtime logs."
-      }
-
-      main "$@"
+      # The postinstall sources this file as root, so quote every value.
+      # ENABLE_RUNTIME_GUARD is explicit: the postinstall installs the guard when the value is empty or unset.
+      {
+          printf 'INSTANCE_NAME=%q\n' "$INSTANCE_NAME"
+          printf 'ENDPOINT_SCANNING_TOKEN=%q\n' "$ENDPOINT_SCANNING_TOKEN"
+          printf 'MACHINE_ID=%q\n' "$MACHINE_ID"
+          printf 'METADATA=%q\n' "$METADATA"
+          printf 'ENABLE_RUNTIME_GUARD=0\n'
+      } > "$CONF_FILE" || exit 1
+      exit 0
     supported_architectures:
       - "%ARCH%"
     unattended_install: true
     unattended_uninstall: true
     uninstall_method: uninstall_script
     uninstall_script: |
-      #!/bin/bash
+      #!/bin/zsh --no-rcs
+      # A Munki admin who lists this item for removal wants the scanner gone, so this script always ends with it removed.
+      # It tries the scanner's own uninstaller first, which removes the daemons, files, keychain item and receipt.
+      # With uninstall controls on, that uninstaller refuses to run without the organisation token and removes nothing, so the token is passed when one is set (Geordie then records an authorised uninstall and not a blocked attempt).
+      # Whatever the scanner's uninstaller did or did not do, everything left is then removed directly.
+      UNINSTALL_SCRIPT="/opt/geordie/bin/geordie-endpoint-scanner-uninstall.sh"
+      UNINSTALL_TOKEN="%GEORDIE_UNINSTALL_TOKEN%"
       INSTANCE_NAME="%GEORDIE_INSTANCE_NAME%"
-      LABEL="ai.geordie.endpoint-scanner"
-      PLIST_PATH="/Library/LaunchAgents/${LABEL}.plist"
-      KEYCHAIN_PATH="/Library/Keychains/System.keychain"
-      AGENT_USER="geordie"
-      BINARY_PATH="/opt/geordie/bin/geordie-endpoint-scanner"
 
-      echo "Starting Geordie uninstall for instance '${INSTANCE_NAME}'..."
+      if [ -n "$UNINSTALL_TOKEN" ]; then
+          export GEORDIE_UNINSTALL_TOKEN="$UNINSTALL_TOKEN"
+      fi
 
-      CURRENT_USER=$(/usr/bin/stat -f%Su /dev/console 2>/dev/null || true)
-      CURRENT_UID=$(/usr/bin/id -u "$CURRENT_USER" 2>/dev/null || true)
-
-      if [[ -n "$CURRENT_USER" && "$CURRENT_USER" != "root" && -n "$CURRENT_UID" ]]; then
-      	echo "Attempting to bootout LaunchAgent for user ${CURRENT_USER}..."
-      	if /bin/launchctl bootout "gui/${CURRENT_UID}/${LABEL}" 2>/dev/null; then
-      		echo "Successfully booted out LaunchAgent."
-      	else
-      		echo "No running LaunchAgent or insufficient permissions; continuing..."
-      	fi
+      if [ -x "$UNINSTALL_SCRIPT" ]; then
+          # The instance name is an argument; without it the uninstaller defaults to "eu" and misses the keychain item.
+          # Stdin comes from /dev/null so the uninstaller cannot sit waiting for a token to be typed.
+          "$UNINSTALL_SCRIPT" "$INSTANCE_NAME" < /dev/null
+          VENDOR_RC=$?
+          if [ "$VENDOR_RC" -ne 0 ]; then
+              echo "The scanner's uninstaller exited $VENDOR_RC; removing everything that is left directly."
+          fi
       else
-      	echo "No active user session; skipping LaunchAgent bootout."
+          echo "Geordie uninstall script not found at $UNINSTALL_SCRIPT; removing remaining files directly."
       fi
 
-      echo "Removing LaunchAgent plist..."
-      /bin/rm -f "$PLIST_PATH" || true
+      # Leaving the daemons in place would run a root job every 5 minutes against a missing or orphaned binary.
+      /bin/launchctl bootout system/ai.geordie.endpoint-runtime-guard 2>/dev/null
+      /bin/launchctl bootout system/ai.geordie.endpoint-scanner 2>/dev/null
+      # The old per-user LaunchAgent may still be loaded in a login session; boot it out of every session.
+      # (The loop variable is not UID: that is a read-only special variable in zsh.)
+      for U in $(/bin/ps -axo uid= | /usr/bin/sort -un); do
+          /bin/launchctl bootout "gui/${U}/ai.geordie.endpoint-scanner" 2>/dev/null
+      done
 
-      echo "Removing binaries and support files..."
-      /usr/bin/chflags -R nouchg,noschg /opt/geordie 2>/dev/null || true
-      /bin/chmod -RN /opt/geordie 2>/dev/null || true
-      /bin/rm -rf /opt/geordie
+      # What marks the scanner as installed. The uninstallcheck_script tests the same four paths, so the
+      # check at the end of this script and Munki's own check always agree on whether it is gone.
+      SCANNER_PATHS=(/opt/geordie
+                     /Library/LaunchDaemons/ai.geordie.endpoint-scanner.plist
+                     /Library/LaunchDaemons/ai.geordie.endpoint-runtime-guard.plist
+                     /Library/LaunchAgents/ai.geordie.endpoint-scanner.plist)
+      # Clear immutable flags and ACLs first, or the delete can fail on a locked file.
+      /usr/bin/chflags -R nouchg,noschg "${SCANNER_PATHS[@]}" 2>/dev/null
+      /bin/chmod -RN "${SCANNER_PATHS[@]}" 2>/dev/null
+      /bin/rm -rf "${SCANNER_PATHS[@]}" \
+                  /Library/Logs/geordie \
+                  /etc/newsyslog.d/ai.geordie.endpoint-scanner.conf \
+                  "/Library/Application Support/Geordie" \
+                  /tmp/geordie-endpoint.stdout.log /tmp/geordie-endpoint.stderr.log \
+                  /tmp/endpoint.stdout.log /tmp/endpoint.stderr.log
 
-      if [ -e "$BINARY_PATH" ]; then
-      	echo "ERROR: ${BINARY_PATH} still present after removal attempt."
-      	exit 1
+      # Per-user data. Delete it as each user and not as root, so a symlink a user controls cannot redirect the delete.
+      for H in /Users/*(N); do
+          [ -d "$H" ] && [ ! -L "$H" ] || continue
+          O=$(/usr/bin/stat -f %u "$H" 2>/dev/null)
+          case "$O" in
+              ''|*[!0-9]*|0) continue ;;
+          esac
+          /usr/bin/sudo -u "#$O" /bin/rm -rf -- "$H/.geordie" "$H/Library/Logs/geordie" \
+              "$H/Library/LaunchAgents/ai.geordie.endpoint-scanner.plist" 2>/dev/null
+      done
+
+      # The keychain item is named after the instance.
+      if [ -n "$INSTANCE_NAME" ]; then
+          /usr/bin/security delete-generic-password -a geordie -s "geordie-api-${INSTANCE_NAME}" /Library/Keychains/System.keychain >/dev/null 2>&1
       fi
+      /usr/sbin/pkgutil --forget ai.geordie.cli >/dev/null 2>&1
 
-      echo "Removing keychain entry for instance '${INSTANCE_NAME}'..."
-      /usr/bin/security delete-generic-password -a "$AGENT_USER" -s "geordie-api-${INSTANCE_NAME}" "$KEYCHAIN_PATH" 2>/dev/null || true
-
-      echo "Forgetting package receipt..."
-      /usr/sbin/pkgutil --forget ai.geordie.cli 2>/dev/null || true
-
-      echo "Uninstallation complete."
+      # Tell Munki if the scanner is still there, so the failure is reported and retried.
+      for P in "${SCANNER_PATHS[@]}"; do
+          if [ -e "$P" ]; then
+              echo "Geordie could not be fully removed: $P is still there."
+              exit 1
+          fi
+      done
       exit 0
-    version_script: |
-      #!/bin/sh
-      /opt/geordie/bin/geordie-endpoint-scanner --version | /usr/bin/grep -Eo 'geordie-cli/[0-9]+\.[0-9]+\.[0-9]+' | /usr/bin/cut -d/ -f2
+    uninstallcheck_script: |
+      #!/bin/zsh --no-rcs
+      # Exit 0 = something is installed, so the uninstall should run. Exit 1 = nothing left to remove.
+      for P in /opt/geordie \
+               /Library/LaunchDaemons/ai.geordie.endpoint-scanner.plist \
+               /Library/LaunchDaemons/ai.geordie.endpoint-runtime-guard.plist \
+               /Library/LaunchAgents/ai.geordie.endpoint-scanner.plist; do
+          [ -e "$P" ] && exit 0
+      done
+      exit 1
 
 Process:
   - Processor: FlatPkgUnpacker
@@ -184,9 +185,11 @@ Process:
           REQUIRED_VERSION="%geordie_version%"
           BINARY_PATH="/opt/geordie/bin/geordie-endpoint-scanner"
           LABEL="ai.geordie.endpoint-scanner"
-          PLIST_PATH="/Library/LaunchAgents/${LABEL}.plist"
+          PLIST_PATH="/Library/LaunchDaemons/${LABEL}.plist"
 
-          # Make sure the binary and LaunchAgent are installed
+          # Exit 0 = install needed, exit 1 = already installed and healthy.
+
+          # Make sure the binary and the scanner LaunchDaemon are installed
           if [ ! -x "$BINARY_PATH" ]; then
               exit 0
           elif [ ! -f "$PLIST_PATH" ]; then
@@ -199,25 +202,17 @@ Process:
           # With an empty version, is-at-least compares against zsh's own version (5.x), which would always pass, so check for empty first.
           # A version newer than REQUIRED_VERSION counts as installed.
           if [ -z "$INSTALLED_VERSION" ]; then
-            exit 0
+              exit 0
           elif ! is-at-least "$REQUIRED_VERSION" "$INSTALLED_VERSION"; then
-            exit 0
+              exit 0
           fi
 
-          # The LaunchAgent loads per-user, so with no console user there is nothing to check.
-          CONSOLE_USER=$(/usr/bin/stat -f%Su /dev/console 2>/dev/null)
-          if [ -z "$CONSOLE_USER" ] || [ "$CONSOLE_USER" = "root" ]; then
-            exit 1
+          # The LaunchDaemon must be loaded in the system domain
+          if ! /bin/launchctl print "system/${LABEL}" >/dev/null 2>&1; then
+              exit 0
           fi
 
-          CONSOLE_UID=$(/usr/bin/id -u "$CONSOLE_USER" 2>/dev/null)
-          if [ -z "$CONSOLE_UID" ]; then
-            exit 1
-          elif /bin/launchctl print "gui/${CONSOLE_UID}/${LABEL}" >/dev/null 2>&1; then
-            exit 1
-          else
-            exit 0
-          fi
+          exit 1
 
   - Processor: PkgPayloadUnpacker
     Arguments:

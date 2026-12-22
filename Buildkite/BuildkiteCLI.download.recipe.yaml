@@ -1,0 +1,38 @@
+Description: Downloads the latest version of the Buildkite CLI (https://github.com/buildkite/cli). Set ARCH to arm64 or x86_64. Upstream does not Developer ID sign the binary, so the download is verified against the release checksums file.
+Identifier: com.github.kevinmcox.download.BuildkiteCLI
+MinimumVersion: "2.7.6"
+
+Input:
+  NAME: BuildkiteCLI
+  ARCH: arm64
+  INCLUDE_PRERELEASES: ""
+
+Process:
+  - Processor: FindAndReplace
+    Arguments:
+      find: x86_64
+      input_string: "%ARCH%"
+      replace: amd64
+      result_output_var_name: DOWNLOAD_ARCH
+
+  - Processor: GitHubReleasesInfoProvider
+    Arguments:
+      asset_regex: ^bk_[0-9.]+_macOS_%DOWNLOAD_ARCH%\.zip$
+      github_repo: buildkite/cli
+      include_prereleases: "%INCLUDE_PRERELEASES%"
+
+  - Processor: URLDownloader
+
+  - Processor: EndOfCheckPhase
+
+  - Processor: URLTextSearcher
+    Arguments:
+      url: "https://github.com/buildkite/cli/releases/download/v%version%/bk_%version%_checksums.txt"
+      re_pattern: '(?P<checksum>[a-f0-9]{64})\s+bk_%version%_macOS_%DOWNLOAD_ARCH%\.zip'
+      result_output_var_name: checksum
+
+  - Processor: io.github.hjuutilainen.SharedProcessors/ChecksumVerifier
+    Arguments:
+      checksum_pathname: "%pathname%"
+      checksum: "%checksum%"
+      algorithm: SHA256

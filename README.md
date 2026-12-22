@@ -43,6 +43,9 @@ Recipes for use with [AutoPkg](https://github.com/autopkg/autopkg), including th
 ### Bitrise
 * [Bitrise Desktop App](https://github.com/bitrise-io/bitrise-desktop-app)
 
+### Buildkite
+* [Buildkite CLI](https://github.com/buildkite/cli)
+
 ### Camera Bits, Inc.
 * [Photo Mechanic](https://www.camerabits.com)
 

@@ -1,0 +1,13 @@
+Description: Downloads, packages and installs the latest version of the Buildkite CLI (https://github.com/buildkite/cli). Set ARCH to arm64 or x86_64.
+Identifier: com.github.kevinmcox.install.BuildkiteCLI
+ParentRecipe: com.github.kevinmcox.pkg.BuildkiteCLI
+MinimumVersion: "2.7.6"
+
+Input:
+  NAME: BuildkiteCLI
+  ARCH: arm64
+
+Process:
+  - Processor: Installer
+    Arguments:
+      pkg_path: "%pkg_path%"

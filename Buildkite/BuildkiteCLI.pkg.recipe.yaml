@@ -1,0 +1,48 @@
+Description: Downloads and packages the latest version of the Buildkite CLI (https://github.com/buildkite/cli). Set ARCH to arm64 or x86_64.
+Identifier: com.github.kevinmcox.pkg.BuildkiteCLI
+ParentRecipe: com.github.kevinmcox.download.BuildkiteCLI
+MinimumVersion: "2.7.6"
+
+Input:
+  NAME: BuildkiteCLI
+  ARCH: arm64
+
+Process:
+  - Processor: PkgRootCreator
+    Arguments:
+      pkgroot: "%RECIPE_CACHE_DIR%/pkgroot"
+      pkgdirs:
+        usr: "0755"
+        usr/local: "0755"
+        usr/local/bin: "0755"
+
+  - Processor: Unarchiver
+    Arguments:
+      archive_path: "%pathname%"
+      destination_path: "%RECIPE_CACHE_DIR%/unpack"
+      purge_destination: true
+
+  - Processor: FileMover
+    Arguments:
+      source: "%RECIPE_CACHE_DIR%/unpack/bk_%version%_macOS_%DOWNLOAD_ARCH%/bk"
+      target: "%pkgroot%/usr/local/bin/bk"
+
+  - Processor: PkgCreator
+    Arguments:
+      pkg_request:
+        id: com.buildkite.cli
+        pkgname: "%NAME%-%ARCH%-%version%"
+        version: "%version%"
+        chown:
+          - path: usr
+            user: root
+            group: wheel
+          - path: usr/local/bin/bk
+            user: root
+            group: wheel
+            mode: "0755"
+
+  - Processor: PathDeleter
+    Arguments:
+      path_list:
+        - "%RECIPE_CACHE_DIR%/unpack"

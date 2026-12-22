@@ -1,0 +1,46 @@
+Description: Downloads, packages and imports the latest version of the Buildkite CLI (https://github.com/buildkite/cli) into Munki. Set ARCH to arm64 or x86_64.
+Identifier: com.github.kevinmcox.munki.BuildkiteCLI
+ParentRecipe: com.github.kevinmcox.pkg.BuildkiteCLI
+MinimumVersion: "2.7.6"
+
+Input:
+  NAME: BuildkiteCLI
+  ARCH: arm64
+  MUNKI_REPO_SUBDIR: "Buildkite/%NAME%/%ARCH%"
+
+  pkginfo:
+    catalogs:
+      - testing
+    category: Utilities
+    description: The Buildkite CLI (bk) lets you work with Buildkite pipelines, builds and agents from the command line.
+    developer: Buildkite
+    display_name: Buildkite CLI
+    minimum_os_version: "13.0"
+    icon_name: "Buildkite.png"
+    name: "%NAME%"
+    supported_architectures:
+      - "%ARCH%"
+    unattended_install: true
+    unattended_uninstall: true
+    version_script: |-
+      #!/bin/sh
+      /usr/local/bin/bk --version | /usr/bin/grep -oE '[0-9]+(\.[0-9]+)+'
+
+Process:
+  - Processor: MunkiInstallsItemsCreator
+    Arguments:
+      faux_root: "%RECIPE_CACHE_DIR%/pkgroot"
+      installs_item_paths:
+        - /usr/local/bin/bk
+
+  - Processor: MunkiPkginfoMerger
+
+  - Processor: MunkiImporter
+    Arguments:
+      repo_subdirectory: "%MUNKI_REPO_SUBDIR%"
+      pkg_path: "%pkg_path%"
+
+  - Processor: PathDeleter
+    Arguments:
+      path_list:
+        - "%RECIPE_CACHE_DIR%/pkgroot"

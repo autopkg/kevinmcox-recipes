@@ -10,7 +10,11 @@ Process:
   - Processor: PkgRootCreator
     Arguments:
       pkgdirs:
+        Library: "0755"
+        Library/Application Support: "0755"
         Library/Application Support/Tart: "0755"
+        usr: "0755"
+        usr/local: "0755"
         usr/local/bin: "0755"
       pkgroot: "%RECIPE_CACHE_DIR%/pkgroot"
 

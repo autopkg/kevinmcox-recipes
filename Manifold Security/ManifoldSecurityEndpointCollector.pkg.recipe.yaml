@@ -12,6 +12,8 @@ Process:
     Arguments:
       pkgroot: "%RECIPE_CACHE_DIR%/pkgroot"
       pkgdirs:
+        usr: "0755"
+        usr/local: "0755"
         usr/local/bin: "0755"
 
   - Processor: "FileMover"

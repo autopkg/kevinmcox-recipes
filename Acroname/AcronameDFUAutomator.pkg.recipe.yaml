@@ -11,7 +11,8 @@ Process:
     Arguments:
       pkgroot: "%RECIPE_CACHE_DIR%/pkgroot"
       pkgdirs:
-        Applications: "0755"
+        Applications: "0775"
+        Users: "0755"
         Users/Shared: "0777"
 
   - Processor: PkgRootCreator
@@ -79,7 +80,13 @@ Process:
         scripts: "%RECIPE_CACHE_DIR%/scripts"
         version: "%version%"
         chown:
-          - path: "/Users/Shared"
+          - path: /Applications
+            user: root
+            group: admin
+          - path: /Users
+            user: root
+            group: admin
+          - path: /Users/Shared
             user: root
             group: staff
             mode: "0777"

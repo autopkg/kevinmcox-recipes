@@ -18,6 +18,8 @@ Process:
     Arguments:
       pkgroot: "%RECIPE_CACHE_DIR%/pkgroot"
       pkgdirs:
+        usr: "0755"
+        usr/local: "0755"
         usr/local/bin: "0755"
 
   - Processor: FileMover
@@ -34,7 +36,10 @@ Process:
         id: com.meta.dotslash
         version: "%version%"
         chown:
-          - path: "/usr/local/bin/dotslash"
+          - path: /usr
+            user: root
+            group: wheel
+          - path: /usr/local/bin/dotslash
             user: root
             group: wheel
             mode: "0755"

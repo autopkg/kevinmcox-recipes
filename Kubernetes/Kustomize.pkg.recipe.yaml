@@ -18,6 +18,8 @@ Process:
     Arguments:
       pkgroot: "%RECIPE_CACHE_DIR%/pkgroot"
       pkgdirs:
+        usr: "0755"
+        usr/local: "0755"
         usr/local/bin: "0755"
 
   - Processor: FileMover
@@ -34,7 +36,10 @@ Process:
         id: io.kubernetes.kustomize
         version: "%version%"
         chown:
-          - path: "/usr/local/bin/kustomize"
+          - path: /usr
+            user: root
+            group: wheel
+          - path: /usr/local/bin/kustomize
             user: root
             group: wheel
             mode: "0755"

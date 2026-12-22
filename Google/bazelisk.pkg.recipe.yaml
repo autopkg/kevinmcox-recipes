@@ -11,7 +11,9 @@ Process:
     Arguments:
       pkgroot: "%RECIPE_CACHE_DIR%/pkgroot"
       pkgdirs:
-        usr/local/bin: "0775"
+        usr: "0755"
+        usr/local: "0755"
+        usr/local/bin: "0755"
 
   - Processor: Copier
     Arguments:
@@ -26,7 +28,10 @@ Process:
         id: com.github.bazelbuild.bazelisk
         version: "%version%"
         chown:
-          - path: usr/local/bin/bazelisk
+          - path: /usr
+            user: root
+            group: wheel
+          - path: /usr/local/bin/bazelisk
             user: root
             group: wheel
             mode: "0755"

@@ -12,7 +12,11 @@ Process:
     Arguments:
       pkgroot: "%RECIPE_CACHE_DIR%/pkgroot"
       pkgdirs:
-        usr/local/bin: "0775"
+        usr: "0755"
+        usr/local: "0755"
+        usr/local/bin: "0755"
+        usr/local/share: "0755"
+        usr/local/share/man: "0755"
         usr/local/share/man/man1: "0755"
 
   - Processor: Unarchiver
@@ -38,11 +42,14 @@ Process:
         pkgname: "%NAME%-%ARCH%-%version%"
         version: "%version%"
         chown:
-          - path: usr/local/bin/yq
+          - path: /usr
+            user: root
+            group: wheel
+          - path: /usr/local/bin/yq
             user: root
             group: wheel
             mode: "0755"
-          - path: usr/local/share/man/man1/yq.1
+          - path: /usr/local/share/man/man1/yq.1
             user: root
             group: wheel
             mode: "0644"

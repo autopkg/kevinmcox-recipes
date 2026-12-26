@@ -41,13 +41,9 @@ Input:
 Process:
   - Processor: PackageRequired
 
-  - Processor: URLDownloader
-    Arguments:
-      url: "null"
-
   - Processor: CodeSignatureVerifier
     Arguments:
-      input_path: "%pathname%"
+      input_path: "%PKG%"
       expected_authority_names:
         - Software Update
         - Apple Software Update Certification Authority
@@ -55,5 +51,5 @@ Process:
 
   - Processor: MunkiImporter
     Arguments:
-      pkg_path: "%pathname%"
+      pkg_path: "%PKG%"
       repo_subdirectory: "%MUNKI_REPO_SUBDIR%"

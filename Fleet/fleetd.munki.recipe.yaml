@@ -90,10 +90,6 @@ Input:
 Process:
   - Processor: PackageRequired
 
-  - Processor: URLDownloader
-    Arguments:
-      url: "null"
-
   - Processor: MunkiImporter
     Arguments:
       pkg_path: "%PKG%"

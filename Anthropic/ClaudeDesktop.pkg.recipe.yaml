@@ -1,27 +1,13 @@
-Description: Downloads the latest version of Claude Desktop as a PKG.
+Description: Downloads the latest version of Claude Desktop as a PKG and copies it to the recipe cache with its version in the name.
 Identifier: com.github.kevinmcox.pkg.ClaudeDesktop
+ParentRecipe: com.github.kevinmcox.download.ClaudeDesktopPkg
 MinimumVersion: "2.9.0"
 
 Input:
   NAME: ClaudeDesktop
 
 Process:
-  - Processor: URLTextSearcher
+  - Processor: PkgCopier
     Arguments:
-      re_pattern: (?P<url>https?://downloads\.claude\.ai/releases/darwin/universal/(?P<version>[0-9]+(?:\.[0-9]+)*)/Claude-[a-f0-9]{40}(?=\.zip))
-      url: https://downloads.claude.ai/releases/darwin/universal/RELEASES.json
-
-  - Processor: URLDownloader
-    Arguments:
-      filename: "%NAME%.pkg"
-      url: "%url%.pkg"
-
-  - Processor: EndOfCheckPhase
-
-  - Processor: CodeSignatureVerifier
-    Arguments:
-      input_path: "%pathname%"
-      expected_authority_names:
-        - "Developer ID Installer: Anthropic PBC (Q6L2SF6YDW)"
-        - "Developer ID Certification Authority"
-        - "Apple Root CA"
+      source_pkg: "%pathname%"
+      pkg_path: "%RECIPE_CACHE_DIR%/%NAME%-%version%.pkg"

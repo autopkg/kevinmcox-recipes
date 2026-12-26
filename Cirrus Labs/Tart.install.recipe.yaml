@@ -1,0 +1,10 @@
+Description: Downloads, packages and installs the latest version of Tart (https://github.com/openai/tart).
+Identifier: com.github.kevinmcox.install.Tart
+ParentRecipe: com.github.kevinmcox.pkg.Tart
+MinimumVersion: '2.7'
+
+Input:
+  NAME: Tart
+
+Process:
+  - Processor: Installer

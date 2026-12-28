@@ -1,0 +1,11 @@
+Description: 'Downloads, packages and installs the latest version of Kustomize (https://github.com/kubernetes-sigs/kustomize). Set ARCH to either arm64 or x86_64.'
+Identifier: com.github.kevinmcox.install.Kustomize
+ParentRecipe: com.github.kevinmcox.pkg.Kustomize
+MinimumVersion: '2.7.6'
+
+Input:
+  NAME: Kustomize
+  ARCH: arm64
+
+Process:
+  - Processor: Installer

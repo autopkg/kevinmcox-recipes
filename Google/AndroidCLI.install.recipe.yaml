@@ -1,0 +1,11 @@
+Description: 'Downloads, packages and installs the latest version of Android CLI (https://developer.android.com/tools/agents/android-cli). Set ARCH to arm64 or x86_64.'
+Identifier: com.github.kevinmcox.install.AndroidCLI
+ParentRecipe: com.github.kevinmcox.pkg.AndroidCLI
+MinimumVersion: '2.9.0'
+
+Input:
+  NAME: AndroidCLI
+  ARCH: arm64
+
+Process:
+  - Processor: Installer

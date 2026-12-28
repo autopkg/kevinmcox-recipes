@@ -1,0 +1,15 @@
+Description: 'Downloads and installs the latest version of PhotoEngineer (https://photo-engineer.com). PhotoEngineer is only built for Apple silicon.'
+Identifier: com.github.kevinmcox.install.PhotoEngineer
+ParentRecipe: com.github.kevinmcox.download.PhotoEngineer
+MinimumVersion: '2.9.0'
+
+Input:
+  NAME: PhotoEngineer
+
+Process:
+  - Processor: InstallFromDMG
+    Arguments:
+      dmg_path: "%pathname%"
+      items_to_copy:
+        - source_item: PhotoEngineer.app
+          destination_path: /Applications

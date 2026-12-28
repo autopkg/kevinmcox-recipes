@@ -1,0 +1,25 @@
+Description: 'Downloads and installs the latest version of Xcode DevCleaner (https://github.com/vashpan/xcode-dev-cleaner).'
+Identifier: com.github.kevinmcox.install.DevCleaner
+ParentRecipe: com.github.kevinmcox.download.DevCleaner
+MinimumVersion: '2.7.6'
+
+Input:
+  NAME: DevCleaner
+
+Process:
+  - Processor: DmgCreator
+    Arguments:
+      dmg_root: "%RECIPE_CACHE_DIR%/unpack/DevCleaner"
+      dmg_path: "%RECIPE_CACHE_DIR%/%NAME%.dmg"
+
+  - Processor: InstallFromDMG
+    Arguments:
+      dmg_path: "%RECIPE_CACHE_DIR%/%NAME%.dmg"
+      items_to_copy:
+        - source_item: DevCleaner.app
+          destination_path: /Applications
+
+  - Processor: PathDeleter
+    Arguments:
+      path_list:
+        - "%RECIPE_CACHE_DIR%/unpack"

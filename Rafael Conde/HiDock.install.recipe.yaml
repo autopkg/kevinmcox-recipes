@@ -1,0 +1,25 @@
+Description: 'Downloads and installs the latest version of HiDock (https://hidock.app).'
+Identifier: com.github.kevinmcox.install.HiDock
+ParentRecipe: com.github.kevinmcox.download.HiDock
+MinimumVersion: '2.0.0'
+
+Input:
+  NAME: HiDock
+
+Process:
+  - Processor: DmgCreator
+    Arguments:
+      dmg_root: "%RECIPE_CACHE_DIR%/%NAME%"
+      dmg_path: "%RECIPE_CACHE_DIR%/%NAME%.dmg"
+
+  - Processor: InstallFromDMG
+    Arguments:
+      dmg_path: "%RECIPE_CACHE_DIR%/%NAME%.dmg"
+      items_to_copy:
+        - source_item: HiDock.app
+          destination_path: /Applications
+
+  - Processor: PathDeleter
+    Arguments:
+      path_list:
+        - "%RECIPE_CACHE_DIR%/%NAME%"

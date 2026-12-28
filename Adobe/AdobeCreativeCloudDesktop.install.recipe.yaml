@@ -1,0 +1,11 @@
+Description: 'Downloads, packages and installs the latest version of Adobe Creative Cloud Desktop. Set ARCH to "arm64" for Apple Silicon or "x86_64" for Intel.'
+Identifier: com.github.kevinmcox.install.AdobeCreativeCloudDesktop
+ParentRecipe: com.github.kevinmcox.pkg.AdobeCreativeCloudDesktop
+MinimumVersion: '2.7.6'
+
+Input:
+  NAME: AdobeCCDA
+  ARCH: arm64
+
+Process:
+  - Processor: Installer

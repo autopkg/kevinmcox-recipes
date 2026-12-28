@@ -1,0 +1,16 @@
+Description: 'Downloads and installs the latest version of Kreya (https://kreya.app). Set ARCH to arm64 or x86_64.'
+Identifier: com.github.kevinmcox.install.Kreya
+ParentRecipe: com.github.kevinmcox.download.Kreya
+MinimumVersion: '2.7.6'
+
+Input:
+  NAME: Kreya
+  ARCH: arm64
+
+Process:
+  - Processor: InstallFromDMG
+    Arguments:
+      dmg_path: "%pathname%"
+      items_to_copy:
+        - source_item: Kreya.app
+          destination_path: /Applications

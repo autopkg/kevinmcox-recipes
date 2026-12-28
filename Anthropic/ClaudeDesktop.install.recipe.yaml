@@ -1,0 +1,15 @@
+Description: 'Downloads and installs the latest version of Claude Desktop.'
+Identifier: com.github.kevinmcox.install.ClaudeDesktop
+ParentRecipe: com.github.kevinmcox.download.ClaudeDesktop
+MinimumVersion: '2.9.0'
+
+Input:
+  NAME: ClaudeDesktop
+
+Process:
+  - Processor: InstallFromDMG
+    Arguments:
+      dmg_path: "%pathname%"
+      items_to_copy:
+        - source_item: Claude.app
+          destination_path: /Applications

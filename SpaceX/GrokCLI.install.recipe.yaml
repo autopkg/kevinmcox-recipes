@@ -1,0 +1,11 @@
+Description: 'Downloads, packages and installs the latest version of the Grok Build CLI (https://grok.com/product/build). Set ARCH to either arm64 or x86_64.'
+Identifier: com.github.kevinmcox.install.GrokCLI
+ParentRecipe: com.github.kevinmcox.pkg.GrokCLI
+MinimumVersion: '2.7.6'
+
+Input:
+  NAME: GrokCLI
+  ARCH: arm64
+
+Process:
+  - Processor: Installer

@@ -1,0 +1,11 @@
+Description: 'Downloads, packages and installs the latest version of dotslash (https://github.com/facebook/dotslash). Set ARCH to either universal, arm64 or x86_64.'
+Identifier: com.github.kevinmcox.install.dotslash
+ParentRecipe: com.github.kevinmcox.pkg.dotslash
+MinimumVersion: '2.9.0'
+
+Input:
+  NAME: dotslash
+  ARCH: arm64
+
+Process:
+  - Processor: Installer

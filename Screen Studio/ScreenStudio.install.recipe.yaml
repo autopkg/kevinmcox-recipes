@@ -1,0 +1,16 @@
+Description: 'Downloads and installs the latest version of Screen Studio (https://screen.studio). Set ARCH to arm64 or x86_64.'
+Identifier: com.github.kevinmcox.install.ScreenStudio
+ParentRecipe: com.github.kevinmcox.download.ScreenStudio
+MinimumVersion: '2.9.0'
+
+Input:
+  NAME: ScreenStudio
+  ARCH: arm64
+
+Process:
+  - Processor: InstallFromDMG
+    Arguments:
+      dmg_path: "%pathname%"
+      items_to_copy:
+        - source_item: Screen Studio.app
+          destination_path: /Applications

@@ -1,0 +1,15 @@
+Description: 'Downloads and installs the latest version of Google Gemini.'
+Identifier: com.github.kevinmcox.install.GoogleGemini
+ParentRecipe: com.github.kevinmcox.download.GoogleGemini
+MinimumVersion: '2.9.0'
+
+Input:
+  NAME: GoogleGemini
+
+Process:
+  - Processor: InstallFromDMG
+    Arguments:
+      dmg_path: "%pathname%"
+      items_to_copy:
+        - source_item: Gemini.app
+          destination_path: /Applications

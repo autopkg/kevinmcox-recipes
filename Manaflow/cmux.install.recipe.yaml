@@ -1,0 +1,16 @@
+Description: 'Downloads and installs the latest version of cmux (https://github.com/manaflow-ai/cmux). Set ARCH to either universal, arm64 or x86_64.'
+Identifier: com.github.kevinmcox.install.cmux
+ParentRecipe: com.github.kevinmcox.download.cmux
+MinimumVersion: '2.9.0'
+
+Input:
+  NAME: cmux
+  ARCH: arm64
+
+Process:
+  - Processor: InstallFromDMG
+    Arguments:
+      dmg_path: "%pathname%"
+      items_to_copy:
+        - source_item: cmux.app
+          destination_path: /Applications

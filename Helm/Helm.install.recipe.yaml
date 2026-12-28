@@ -1,0 +1,11 @@
+Description: 'Downloads, packages and installs the latest version of the Helm CLI (https://github.com/helm/helm). Set ARCH to either arm64 or x86_64.'
+Identifier: com.github.kevinmcox.install.Helm
+ParentRecipe: com.github.kevinmcox.pkg.Helm
+MinimumVersion: '2.9.0'
+
+Input:
+  NAME: Helm
+  ARCH: arm64
+
+Process:
+  - Processor: Installer

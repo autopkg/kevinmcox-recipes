@@ -1,0 +1,17 @@
+Description: 'Downloads and installs the latest version of Grok Build. Set ARCH to universal, arm64 or x86_64. Set RELEASETRACK to stable or latest.'
+Identifier: com.github.kevinmcox.install.GrokBuild
+ParentRecipe: com.github.kevinmcox.download.GrokBuild
+MinimumVersion: '2.9.0'
+
+Input:
+  NAME: GrokBuild
+  ARCH: universal
+  RELEASETRACK: stable
+
+Process:
+  - Processor: InstallFromDMG
+    Arguments:
+      dmg_path: "%pathname%"
+      items_to_copy:
+        - source_item: Grok Build.app
+          destination_path: /Applications

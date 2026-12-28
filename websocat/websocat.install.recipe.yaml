@@ -1,0 +1,11 @@
+Description: 'Downloads, packages and installs the latest version of websocat (https://github.com/vi/websocat). Set ARCH to either aarch64 or x86_64.'
+Identifier: com.github.kevinmcox.install.websocat
+ParentRecipe: com.github.kevinmcox.pkg.websocat
+MinimumVersion: '2.7.3'
+
+Input:
+  NAME: websocat
+  ARCH: aarch64
+
+Process:
+  - Processor: Installer

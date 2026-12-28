@@ -1,0 +1,11 @@
+Description: 'Downloads, packages and installs the latest version of grpcurl (https://github.com/fullstorydev/grpcurl). Set ARCH to either arm64 or x86_64.'
+Identifier: com.github.kevinmcox.install.grpcurl
+ParentRecipe: com.github.kevinmcox.pkg.grpcurl
+MinimumVersion: '2.9.0'
+
+Input:
+  NAME: grpcurl
+  ARCH: arm64
+
+Process:
+  - Processor: Installer

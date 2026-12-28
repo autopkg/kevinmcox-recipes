@@ -1,0 +1,11 @@
+Description: 'Downloads, packages and installs the latest version of okta-aws-cli (https://github.com/okta/okta-aws-cli). Set ARCH to either arm64 or amd64.'
+Identifier: com.github.kevinmcox.install.okta-aws-cli
+ParentRecipe: com.github.kevinmcox.pkg.okta-aws-cli
+MinimumVersion: '2.7.3'
+
+Input:
+  NAME: okta-aws-cli
+  ARCH: arm64
+
+Process:
+  - Processor: Installer

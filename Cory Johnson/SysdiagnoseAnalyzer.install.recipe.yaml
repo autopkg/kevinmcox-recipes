@@ -1,0 +1,15 @@
+Description: Downloads and installs the latest version of Sysdiagnose Analyzer (https://github.com/laxthxdude/sysdiagnose-analyzer).
+Identifier: com.github.kevinmcox.install.SysdiagnoseAnalyzer
+ParentRecipe: com.github.kevinmcox.download.SysdiagnoseAnalyzer
+MinimumVersion: "2.3"
+
+Input:
+  NAME: SysdiagnoseAnalyzer
+
+Process:
+  - Processor: InstallFromDMG
+    Arguments:
+      dmg_path: "%pathname%"
+      items_to_copy:
+        - source_item: Sysdiagnose Analyzer.app
+          destination_path: /Applications

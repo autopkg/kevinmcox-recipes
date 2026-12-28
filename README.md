@@ -61,6 +61,9 @@ Recipes for use with [AutoPkg](https://github.com/autopkg/autopkg), including th
 ### ConductorOne
 * [Cone](https://github.com/ConductorOne/cone)
 
+### Cory Johnson
+* [Sysdiagnose Analyzer](https://github.com/laxthxdude/sysdiagnose-analyzer)
+
 ### DEVONtechnologies
 * [Neo Network Utility](https://www.devontechnologies.com/blog/20240711-network-utility-10)
 

@@ -1,0 +1,10 @@
+Description: Downloads the latest version of Sysdiagnose Analyzer (https://github.com/laxthxdude/sysdiagnose-analyzer) and builds a package.
+Identifier: com.github.kevinmcox.pkg.SysdiagnoseAnalyzer
+ParentRecipe: com.github.kevinmcox.download.SysdiagnoseAnalyzer
+MinimumVersion: "2.3"
+
+Input:
+  NAME: SysdiagnoseAnalyzer
+
+Process:
+  - Processor: AppPkgCreator

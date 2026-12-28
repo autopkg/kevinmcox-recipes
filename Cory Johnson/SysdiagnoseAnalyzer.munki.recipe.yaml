@@ -1,0 +1,28 @@
+Description: Downloads the latest version of Sysdiagnose Analyzer (https://github.com/laxthxdude/sysdiagnose-analyzer) and imports it into Munki.
+Identifier: com.github.kevinmcox.munki.SysdiagnoseAnalyzer
+ParentRecipe: com.github.kevinmcox.download.SysdiagnoseAnalyzer
+MinimumVersion: "2.3"
+
+Input:
+  NAME: SysdiagnoseAnalyzer
+  MUNKI_REPO_SUBDIR: SysdiagnoseAnalyzer
+
+  pkginfo:
+    catalogs:
+      - testing
+    category: Utilities
+    description: Turns a sysdiagnose archive into a readable report of crashes, power, network, and security findings.
+    developer: Cory Johnson
+    display_name: Sysdiagnose Analyzer
+    icon_name: SysdiagnoseAnalyzer.png
+    name: "%NAME%"
+    supported_architectures:
+      - arm64
+    unattended_install: true
+    unattended_uninstall: true
+
+Process:
+  - Processor: MunkiImporter
+    Arguments:
+      pkg_path: "%pathname%"
+      repo_subdirectory: "%MUNKI_REPO_SUBDIR%"

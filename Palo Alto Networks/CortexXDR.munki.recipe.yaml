@@ -31,13 +31,9 @@ Input:
 Process:
   - Processor: PackageRequired
 
-  - Processor: URLDownloader
-    Arguments:
-      url: "null"
-
   - Processor: Unarchiver
     Arguments:
-      archive_path: "%pathname%"
+      archive_path: "%PKG%"
       destination_path: "%RECIPE_CACHE_DIR%/dmgroot"
       purge_destination: true
 

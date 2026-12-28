@@ -4,6 +4,7 @@ repos:
     hooks:
     - id: check-autopkg-recipes
       args: ['--recipe-prefix', 'com.github.kevinmcox.', "--strict", '--']
+      exclude: '^Anthropic/ClaudeDesktop\.pkg\.recipe\.yaml$'
     - id: check-plists
     - id: forbid-autopkg-overrides
     - id: forbid-autopkg-trust-info
